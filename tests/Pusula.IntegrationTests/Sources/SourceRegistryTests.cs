@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Pusula.Indexing;
@@ -848,6 +849,42 @@ public sealed class SourceRegistryTests
 
         Entry(harness, "broken").ShouldBeSameAs(entry);
         Warnings(harness, "could not be started").ShouldBe(1);
+    }
+
+    [Fact]
+    [UnsupportedOSPlatform("windows")]
+    public async Task StartAsync_FolderThatCannotBeListed_IsNotReadableAndHasNoWatcher()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess, "Needs POSIX permissions and an unprivileged user.");
+        using var provider = new CapturingLoggerProvider();
+        using ILoggerFactory loggers = LoggerFactory.Create(builder => builder.AddProvider(provider));
+        await using var harness = new RegistryHarness { LoggerFactory = loggers };
+        string blocked = harness.Folder("blocked", "Note.md");
+        string readable = harness.Folder("readable", "Visible.md");
+        harness.WriteSourcesFile(
+            $$"""{"sources":[{"id":"blocked","path":{{Json(blocked)}}},{"id":"readable","path":{{Json(readable)}}}]}""");
+
+        UnixFileMode original = File.GetUnixFileMode(blocked);
+        File.SetUnixFileMode(blocked, UnixFileMode.None);
+        try
+        {
+            await harness.StartAsync();
+
+            SourceEntry entry = Entry(harness, "blocked");
+            entry.IsAvailable.ShouldBeFalse();
+            entry.ErrorCode.ShouldBe(SourceErrorCode.NotReadable);
+            entry.Index.ShouldBeNull();
+            Entry(harness, "readable").Index!.Current.Files.Keys.ShouldBe(["Visible.md"]);
+
+            await harness.Registry.ReloadAsync();
+            Entry(harness, "blocked").ShouldBeSameAs(entry);
+            provider.Entries.ShouldNotContain(log => log.Message.Contains($"Watching {blocked} for changes", StringComparison.Ordinal));
+            provider.Entries.ShouldNotContain(log => log.Message.Contains("Cannot watch the folder", StringComparison.Ordinal));
+        }
+        finally
+        {
+            File.SetUnixFileMode(blocked, original);
+        }
     }
 
     // Both of these are "the folder is not there": the path does not exist, or it is a file and not a folder.

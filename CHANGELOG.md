@@ -6,6 +6,10 @@ All notable changes to pusula are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A source whose root folder cannot be read now reports its permission error without starting a file watcher.
+
 ## [0.4.0] - 2026-11-04
 
 A double click on the downloaded file opens pusula in the browser, and pusula says when a newer release is out. The code
