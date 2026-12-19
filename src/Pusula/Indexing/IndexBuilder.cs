@@ -40,6 +40,12 @@ internal sealed partial class IndexBuilder
         ReturnSpecialDirectories = false,
     };
 
+    private static readonly EnumerationOptions RootListingOptions = new()
+    {
+        AttributesToSkip = 0,
+        IgnoreInaccessible = false,
+    };
+
     private readonly ILogger<IndexBuilder> _logger;
     private readonly StringComparison _comparison;
     private readonly StringComparer _comparer;
@@ -82,12 +88,14 @@ internal sealed partial class IndexBuilder
     /// <summary>Scans <paramref name="root"/> as a Claude Code configuration folder and builds the index (<see cref="ConfigIndex.Version"/> is 0).</summary>
     /// <param name="root">The configuration folder.</param>
     /// <exception cref="DirectoryNotFoundException">The folder does not exist.</exception>
+    /// <exception cref="UnauthorizedAccessException">The folder cannot be listed.</exception>
     public ConfigIndex Build(string root) => Build(root, SourceProfile.Claude);
 
     /// <summary>Scans <paramref name="root"/> the way <paramref name="profile"/> says and builds the index (<see cref="ConfigIndex.Version"/> is 0).</summary>
     /// <param name="root">The folder.</param>
     /// <param name="profile">What kind of folder it is.</param>
     /// <exception cref="DirectoryNotFoundException">The folder does not exist.</exception>
+    /// <exception cref="UnauthorizedAccessException">The folder cannot be listed.</exception>
     /// <exception cref="FolderTooLargeException">The folder is beyond <see cref="Limits"/>; nothing is built.</exception>
     public ConfigIndex Build(string root, SourceProfile profile)
     {
@@ -216,14 +224,16 @@ internal sealed partial class IndexBuilder
 
     private void Walk(DirectoryInfo directory, string relativeDirectory, string realPath, WalkMode mode, Scan scan)
     {
+        // An unreadable child can be skipped. An unreadable source root must fail startup before a watcher is created.
+        bool isRoot = relativeDirectory.Length == 0;
         FileSystemInfo[] entries;
         try
         {
-            entries = directory.GetFileSystemInfos("*", ListingOptions);
+            entries = directory.GetFileSystemInfos("*", isRoot ? RootListingOptions : ListingOptions);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (!isRoot && exception is (IOException or UnauthorizedAccessException))
         {
-            LogSkipped(relativeDirectory.Length == 0 ? "." : relativeDirectory, exception.Message);
+            LogSkipped(relativeDirectory, exception.Message);
             return;
         }
 
