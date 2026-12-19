@@ -6,9 +6,21 @@ All notable changes to pusula are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-19
+
+A fix from a contributor, and new screenshots.
+
 ### Fixed
 
-- A source whose root folder cannot be read now reports its permission error without starting a file watcher.
+- A source whose root folder cannot be read now reports its permission error without starting a file watcher. Before, it
+  showed as an empty source and its watcher kept restarting, writing several log lines a second. A folder named on the
+  command line that cannot be read now stops pusula instead of showing as empty; a subfolder that cannot be read is
+  still skipped (#2).
+
+### Changed
+
+- The README opens with a short animation, and its screenshots were taken again with this release and the demo in
+  `samples/`.
 
 ## [0.4.0] - 2026-11-04
 
@@ -159,7 +171,8 @@ The first public release. Runs from source with the .NET 10 SDK (`dotnet run`).
 - English and Turkish user interface; keyboard and touch friendly.
 - A synthetic demo in `samples/`; the version is shown on the Sources page and printed by `--version`.
 
-[Unreleased]: https://github.com/faraday208/pusula/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/faraday208/pusula/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/faraday208/pusula/releases/tag/v0.4.1
 [0.4.0]: https://github.com/faraday208/pusula/releases/tag/v0.4.0
 [0.4.0-rc.2]: https://github.com/faraday208/pusula/releases/tag/v0.4.0-rc.2
 [0.4.0-rc.1]: https://github.com/faraday208/pusula/releases/tag/v0.4.0-rc.1
