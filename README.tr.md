@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/faraday208/pusula/actions/workflows/ci.yml/badge.svg)](https://github.com/faraday208/pusula/actions/workflows/ci.yml)
 
+![samples/ içindeki örnekle kısa bir tur: bir Claude Code yapılandırmasının genel bakışı, satırında açılan kırık bağ, hızlı açıcı, ardından bir Obsidian kasasında geri bağlarıyla bir not](docs/screenshots/demo-tr.gif)
+
 **AI ajan yapılandırmanı ve Markdown kasalarını tarayıcıda oku.** pusula küçük, yerel bir sunucu: `~/.claude` gibi
 bir klasörü, bir Obsidian kasasını ya da herhangi bir Markdown klasörünü okunur, bağlantılı bir site olarak gösterir.
 Hangi dosya hangisine bağlanıyor, ne kırık, ve Claude Code için her oturum ne yüklüyor, kaç token tutuyor.

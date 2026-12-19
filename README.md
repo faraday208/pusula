@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/faraday208/pusula/actions/workflows/ci.yml/badge.svg)](https://github.com/faraday208/pusula/actions/workflows/ci.yml)
 
+![A short tour with the demo in samples/: the overview of a Claude Code configuration, a broken link opened at its line, the quick opener, then a note of an Obsidian vault with its backlinks](docs/screenshots/demo-en.gif)
+
 **Read your AI agent configuration and your Markdown vaults in the browser.** pusula is a small local server that
 shows a folder such as `~/.claude`, an Obsidian vault or any folder of Markdown files as a readable, linked site:
 which file links to which, what is broken, and — for Claude Code — what every session loads and what it costs.
