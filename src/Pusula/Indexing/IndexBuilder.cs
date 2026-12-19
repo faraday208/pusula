@@ -88,14 +88,14 @@ internal sealed partial class IndexBuilder
     /// <summary>Scans <paramref name="root"/> as a Claude Code configuration folder and builds the index (<see cref="ConfigIndex.Version"/> is 0).</summary>
     /// <param name="root">The configuration folder.</param>
     /// <exception cref="DirectoryNotFoundException">The folder does not exist.</exception>
-    /// <exception cref="UnauthorizedAccessException">The folder cannot be listed.</exception>
+    /// <exception cref="FolderNotReadableException">The folder cannot be listed.</exception>
     public ConfigIndex Build(string root) => Build(root, SourceProfile.Claude);
 
     /// <summary>Scans <paramref name="root"/> the way <paramref name="profile"/> says and builds the index (<see cref="ConfigIndex.Version"/> is 0).</summary>
     /// <param name="root">The folder.</param>
     /// <param name="profile">What kind of folder it is.</param>
     /// <exception cref="DirectoryNotFoundException">The folder does not exist.</exception>
-    /// <exception cref="UnauthorizedAccessException">The folder cannot be listed.</exception>
+    /// <exception cref="FolderNotReadableException">The folder cannot be listed.</exception>
     /// <exception cref="FolderTooLargeException">The folder is beyond <see cref="Limits"/>; nothing is built.</exception>
     public ConfigIndex Build(string root, SourceProfile profile)
     {
@@ -230,6 +230,10 @@ internal sealed partial class IndexBuilder
         try
         {
             entries = directory.GetFileSystemInfos("*", isRoot ? RootListingOptions : ListingOptions);
+        }
+        catch (UnauthorizedAccessException exception) when (isRoot)
+        {
+            throw new FolderNotReadableException(directory.FullName, exception);
         }
         catch (Exception exception) when (!isRoot && exception is (IOException or UnauthorizedAccessException))
         {

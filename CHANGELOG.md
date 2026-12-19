@@ -14,8 +14,9 @@ A fix from a contributor, and new screenshots.
 
 - A source whose root folder cannot be read now reports its permission error without starting a file watcher. Before, it
   showed as an empty source and its watcher kept restarting, writing several log lines a second. A folder named on the
-  command line that cannot be read now stops pusula instead of showing as empty; a subfolder that cannot be read is
-  still skipped (#2).
+  command line that cannot be read now stops pusula with one error line and exit code 1, as one that is too large does
+  ("pusula: <folder>: The folder cannot be read (permission denied)."); a subfolder that cannot be read is still
+  skipped (#2).
 
 ### Changed
 

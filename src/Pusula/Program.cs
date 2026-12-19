@@ -237,6 +237,11 @@ catch (FolderTooLargeException exception)
     // does not exist, one line and exit code 1. A folder of a sources file only makes its source not available.
     return ConsoleWindow.Fail($"pusula: {exception.Folder}: {exception.Message}");
 }
+catch (FolderNotReadableException exception)
+{
+    // The same for a folder named on the command line that cannot be listed; one of a sources file is only not readable.
+    return ConsoleWindow.Fail($"pusula: {exception.Folder}: {exception.Message}");
+}
 catch (IOException exception) when (exception.InnerException is AddressInUseException)
 {
     // The address is taken, often by a pusula that is already running. A second double click on the downloaded file means

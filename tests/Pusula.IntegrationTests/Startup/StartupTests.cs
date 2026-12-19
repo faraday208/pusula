@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.Versioning;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,38 @@ public sealed class StartupTests
 
         exitCode.ShouldBe(1);
         capturedError.ToString().ShouldBe($"pusula: {temp.Path}: The folder is too large to show: more than 20,000 Markdown files.{Environment.NewLine}");
+    }
+
+    // A folder on the command line that cannot be listed stops pusula the way one that is too large does: one line on the
+    // error stream that names the folder and exit code 1, not an unhandled exception with a stack trace.
+    [Fact]
+    [UnsupportedOSPlatform("windows")]
+    public void Main_PositionalRootThatCannotBeRead_WritesOneErrorLineAndReturnsExitCode1()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess, "Needs POSIX permissions and an unprivileged user.");
+        using var temp = new TempDirectory();
+        string blocked = temp.Resolve("blocked");
+        Directory.CreateDirectory(blocked);
+        File.WriteAllText(Path.Join(blocked, "Note.md"), "x");
+        TextWriter originalError = Console.Error;
+        using var capturedError = new StringWriter();
+        object? exitCode;
+
+        UnixFileMode original = File.GetUnixFileMode(blocked);
+        File.SetUnixFileMode(blocked, UnixFileMode.None);
+        Console.SetError(capturedError);
+        try
+        {
+            exitCode = typeof(Program).Assembly.EntryPoint!.Invoke(null, [new[] { blocked, "--no-browser", NoUpdateCheck }]);
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            File.SetUnixFileMode(blocked, original);
+        }
+
+        exitCode.ShouldBe(1);
+        capturedError.ToString().ShouldBe($"pusula: {blocked}: The folder cannot be read (permission denied).{Environment.NewLine}");
     }
 
     [Fact]
